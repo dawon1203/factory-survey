@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공장 매매 — 나의 상황 진단 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#f5f4f0;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2.5rem 1rem}
+.shell{width:100%;max-width:600px}
+.logo{font-size:12px;color:#aaa;text-align:center;margin-bottom:1.5rem;letter-spacing:0.04em}
+
+/* CARD */
+.card{background:#fff;border-radius:20px;border:1px solid #e8e6e0;padding:2.5rem 2.5rem 2rem;transition:all 0.25s}
+
+/* ROLE SELECT */
+.role-eyebrow{font-size:12px;color:#999;text-align:center;letter-spacing:0.06em;margin-bottom:0.5rem}
+.role-title{font-size:22px;font-weight:700;text-align:center;color:#111;margin-bottom:0.5rem;line-height:1.4}
+.role-sub{font-size:14px;color:#888;text-align:center;margin-bottom:2rem;line-height:1.6}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role-btn{padding:1.75rem 1rem;border-radius:14px;border:1.5px solid #e0deda;background:#fafaf8;cursor:pointer;text-align:center;transition:all 0.18s;font-family:inherit}
+.role-btn:hover{border-color:#bbb;background:#f5f3ef}
+.role-btn .rb-icon{font-size:32px;margin-bottom:10px}
+.role-btn .rb-label{font-size:15px;font-weight:600;color:#111;display:block;margin-bottom:4px}
+.role-btn .rb-desc{font-size:12px;color:#999;line-height:1.5}
+.role-btn.seller:hover,.role-btn.seller.active{border-color:#1a56db;background:#eff6ff}
+.role-btn.buyer:hover,.role-btn.buyer.active{border-color:#0e9f6e;background:#f0fdf4}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:1.75rem}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-role{font-size:12px;font-weight:600;letter-spacing:0.04em}
+.prog-role.s{color:#1a56db}
+.prog-role.b{color:#0e9f6e}
+.prog-num{font-size:12px;color:#aaa}
+.prog-bar{height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.35s ease}
+.prog-fill.s{background:#1a56db}
+.prog-fill.b{background:#0e9f6e}
+
+/* QUESTION */
+.q-label{font-size:11px;font-weight:600;letter-spacing:0.06em;color:#ccc;margin-bottom:10px}
+.q-text{font-size:18px;font-weight:700;color:#111;line-height:1.55;margin-bottom:1.75rem}
+.options{display:grid;gap:8px}
+.opt-btn{width:100%;padding:14px 16px;border-radius:10px;border:1.5px solid #e8e6e0;background:#fafaf8;cursor:pointer;text-align:left;font-size:14px;color:#333;font-family:inherit;font-weight:500;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+.opt-btn:hover{border-color:#bbb;background:#f5f3ef;color:#111}
+.opt-btn.selected.s{border-color:#1a56db;background:#eff6ff;color:#1a56db}
+.opt-btn.selected.b{border-color:#0e9f6e;background:#f0fdf4;color:#0e9f6e}
+.opt-num{width:24px;height:24px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#888;transition:all 0.15s}
+.opt-btn.selected.s .opt-num{background:#1a56db;color:#fff}
+.opt-btn.selected.b .opt-num{background:#0e9f6e;color:#fff}
+
+/* NAV */
+.nav-row{display:flex;gap:8px;margin-top:1.5rem;align-items:center}
+.back-btn{padding:10px 16px;border-radius:10px;border:1px solid #e8e6e0;background:#fff;color:#999;font-size:13px;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.back-btn:hover{background:#f5f3ef;color:#555}
+.next-btn{flex:1;padding:12px 20px;border-radius:10px;border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;color:#fff}
+.next-btn.s{background:#1a56db}
+.next-btn.b{background:#0e9f6e}
+.next-btn:disabled{background:#ddd;cursor:default;color:#fff}
+.next-btn:not(:disabled):hover{filter:brightness(1.08)}
+
+/* RESULT */
+.res-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.06em;margin-bottom:1rem}
+.res-badge.s{background:#eff6ff;color:#1a56db}
+.res-badge.b{background:#f0fdf4;color:#0e9f6e}
+.res-title{font-size:20px;font-weight:700;color:#111;margin-bottom:0.5rem;line-height:1.45}
+.res-sub{font-size:14px;color:#888;margin-bottom:1.75rem;line-height:1.6}
+.summary-grid{display:grid;gap:8px;margin-bottom:1.75rem}
+.sum-item{padding:12px 14px;border-radius:10px;background:#fafaf8;border:1px solid #eee;display:flex;gap:12px;align-items:flex-start}
+.sum-q{font-size:11px;color:#aaa;margin-bottom:3px;font-weight:600}
+.sum-a{font-size:14px;color:#222;font-weight:500;line-height:1.4}
+.sum-icon{font-size:16px;flex-shrink:0;margin-top:2px}
+
+.insight-box{padding:14px 16px;border-radius:12px;margin-bottom:1.5rem;border:1px solid}
+.insight-box.s{background:#eff6ff;border-color:#bfdbfe}
+.insight-box.b{background:#f0fdf4;border-color:#bbf7d0}
+.insight-title{font-size:12px;font-weight:700;margin-bottom:6px;letter-spacing:0.04em}
+.insight-title.s{color:#1a56db}
+.insight-title.b{color:#0e9f6e}
+.insight-body{font-size:13px;line-height:1.65;color:#444}
+
+.cta-wrap{border-radius:14px;border:1.5px solid #e0deda;overflow:hidden;margin-bottom:10px}
+.cta-agent{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#fafaf8}
+.cta-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;color:#fff}
+.cta-avatar.s{background:#1a56db}.cta-avatar.b{background:#0e9f6e}
+.cta-name{font-size:15px;font-weight:700;color:#111;margin-bottom:2px}
+.cta-title{font-size:12px;color:#888}
+.cta-divider{height:1px;background:#e8e6e0}
+.cta-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;border:none;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff;transition:all 0.15s;text-decoration:none}
+.cta-btn.s{background:#1a56db}.cta-btn.b{background:#0e9f6e}
+.cta-btn:hover{filter:brightness(1.1)}
+.cta-num{font-size:13px;font-weight:400;opacity:0.85}
+.restart-btn{width:100%;padding:11px;border-radius:12px;border:1px solid #e8e6e0;background:#fff;font-size:14px;color:#888;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.restart-btn:hover{background:#f5f3ef;color:#555}
+.privacy{font-size:11px;color:#ccc;text-align:center;margin-top:1rem;line-height:1.5}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block}
+
+@media(max-width:480px){
+  .card{padding:1.75rem 1.25rem 1.5rem;border-radius:16px}
+  .role-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .role-btn{padding:1.25rem 0.75rem}
+  .q-text{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="logo">공장 매매 진단 카드</div>
+  <div class="card">
+
+    <!-- SCREEN 0: ROLE -->
+    <div class="screen active" id="s-role">
+      <p class="role-eyebrow">FACTORY SALE DIAGNOSIS</p>
+      <h1 class="role-title">지금 어떤 상황이신가요?</h1>
+      <p class="role-sub">6가지 질문으로 나의 상황을 정리하고<br>맞춤 상담을 받아보세요</p>
+      <div class="role-grid">
+        <button class="role-btn seller" onclick="startQuiz('seller')">
+          <div class="rb-icon">🏭</div>
+          <span class="rb-label">공장을 팔고 싶어요</span>
+          <span class="rb-desc">매도인<br>가격·타이밍·조건 정리</span>
+        </button>
+        <button class="role-btn buyer" onclick="startQuiz('buyer')">
+          <div class="rb-icon">🔍</div>
+          <span class="rb-label">공장을 사고 싶어요</span>
+          <span class="rb-desc">매수인<br>조건·예산·우선순위 정리</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: QUESTION -->
+    <div class="screen" id="s-question">
+      <div class="prog-wrap">
+        <div class="prog-meta">
+          <span class="prog-role" id="prog-role-label">매도인</span>
+          <span class="prog-num" id="prog-num">1 / 6</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:16%"></div></div>
+      </div>
+      <p class="q-label" id="q-label">QUESTION 1</p>
+      <p class="q-text" id="q-text"></p>
+      <div class="options" id="options-wrap"></div>
+      <div class="nav-row">
+        <button class="back-btn" id="back-btn" onclick="goBack()">← 이전</button>
+        <button class="next-btn" id="next-btn" disabled onclick="goNext()">다음 →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: RESULT -->
+    <div class="screen" id="s-result">
+      <div id="res-content"></div>
+    </div>
+
+  </div>
+  <p style="text-align:center;font-size:11px;color:#ccc;margin-top:1rem;">답변 내용은 저장되지 않습니다</p>
+</div>
+
+<script>
+const QS = {
+  seller: [
+    {
+      q: "매도를 결심하게 된 가장 큰 이유는 무엇인가요?",
+      icon: "💡",
+      opts: ["사업 축소 또는 업종 전환","자금 확보가 필요해서","은퇴 또는 상속 계획","이전·확장으로 현 공장 매도"]
+    },
+    {
+      q: "지금 가장 걱정되는 부분은 어떤 건가요?",
+      icon: "😟",
+      opts: ["적정 가격을 받을 수 있을지","매도까지 얼마나 걸릴지","양도세 등 세금 문제","임차인 문제 해결이 어려움"]
+    },
+    {
+      q: "공장이 현재 어떤 상태인가요?",
+      icon: "🏭",
+      opts: ["본인이 직접 사용 중","임차인이 있음","현재 공실","일부만 사용 중"]
+    },
+    {
+      q: "원하는 매도 시기는 언제인가요?",
+      icon: "📅",
+      opts: ["3개월 이내 빠르게","6개월 이내","1년 이내 여유 있음","조건 맞으면 언제든"]
+    },
+    {
+      q: "가격 기준을 어디에 두고 계신가요?",
+      icon: "💰",
+      opts: ["이미 정한 희망 가격이 있음","감정가·시세 기준으로 판단","빠른 매도가 가격보다 우선","아직 기준이 없음"]
+    },
+    {
+      q: "매수자에게 가장 강조하고 싶은 장점은?",
+      icon: "✨",
+      opts: ["설비·시설 (호이스트 등)","위치 및 접근성","가격 대비 가치","용도 다양성·확장 가능성"]
+    }
+  ],
+  buyer: [
+    {
+      q: "공장을 찾는 목적이 무엇인가요?",
+      icon: "🎯",
+      opts: ["직접 사업 운영 (이전·확장)","투자 및 임대 수익 목적","법인 자산 취득","아직 목적을 검토 중"]
+    },
+    {
+      q: "공장을 고를 때 가장 중요하게 보는 조건은?",
+      icon: "🔍",
+      opts: ["가격 (예산 범위 내)","위치 및 도로 여건","면적 및 층고","설비 (호이스트, 전기 용량 등)"]
+    },
+    {
+      q: "생각하시는 예산 범위는 어느 정도인가요?",
+      icon: "💰",
+      opts: ["5억 미만","5억 ~ 10억","10억 ~ 20억","20억 이상"]
+    },
+    {
+      q: "매수를 망설이게 만드는 요인이 있다면?",
+      icon: "🤔",
+      opts: ["대출·자금 조달 문제","마음에 드는 매물을 못 찾음","시세 판단이 어려움","법적·행정적 리스크 우려"]
+    },
+    {
+      q: "반드시 필요한 특수 조건이 있나요?",
+      icon: "⚙️",
+      opts: ["호이스트 설치 필수","대형차 진입 가능 도로","높은 전기 용량 필요","특별 조건은 없음"]
+    },
+    {
+      q: "입주 희망 시기는 언제인가요?",
+      icon: "📅",
+      opts: ["즉시 (1개월 이내)","3개월 이내","6개월 이내","1년 이후 또는 미정"]
+    }
+  ]
+};
+
+const INSIGHTS = {
+  seller: [
+    ["사업 전환형","업종 전환 또는 사업 축소로 매도를 결심하셨군요. 타이밍보다 조건 정리가 먼저입니다. 현재 공장 상태와 설비 현황을 정확히 파악하는 것이 협상력을 높이는 첫 번째 단계입니다.","자금 확보형","빠른 매도가 중요한 상황이라면 시세보다 5~10% 낮은 전략적 가격으로 초기 노출을 극대화하는 것이 효과적입니다. 조건 협의 여지를 열어두세요.","은퇴·상속형","절세 전략이 핵심입니다. 양도세 분산, 증여·상속 비교 검토를 전문가와 먼저 상의하신 후 매도 타이밍을 잡으세요.","이전·확장형","매도와 매수를 동시에 진행하는 경우가 많습니다. 잔금 일정을 양쪽에 맞추는 조율이 핵심이며, 전문 브로커 활용이 유리합니다."],
+    ["가격 우선형","공급과잉 시장에서 최고가를 받으려면 매수자에게 '왜 이 가격인지'를 납득시키는 근거가 필요합니다. 유사 실거래가 자료와 설비 가치를 정리해 두세요.","시간 우선형","6개월이 넘으면 겨울 비수기와 맞물립니다. 매물 노출 채널을 늘리고, 공동중개 인센티브를 적극 설계하세요.","세금 우려형","양도세는 보유 기간, 사업용 여부, 법인·개인에 따라 크게 달라집니다. 세무사와 사전 시뮬레이션이 필수입니다.","임차 복잡형","임차인 명도 조건이 협상에서 가장 큰 변수입니다. 명도 시기를 계약 조건에 명확히 넣고, 매수자에게 솔직하게 공개하는 것이 신뢰를 줍니다."],
+    ["가동 중 매도","현재 가동 중이라면 매수자에게 '즉시 운영 가능 공장'으로 포지셔닝하세요. 설비 목록과 가동 현황 자료가 강력한 설득 도구입니다.","임차인 있는 공장","수익형 부동산으로 투자자에게 어필하세요. 월 임차료·수익률 계산서를 준비하면 투자 목적 매수자를 공략할 수 있습니다.","공실 공장","공실은 관리비가 계속 나가는 구조입니다. 조기 매도 또는 단기 임대 후 매도 전략 중 수익 비교를 해보세요.","일부 사용형","분할 매도 또는 분할 임대 가능성을 함께 검토하면 매수 대상 폭이 넓어집니다."]
+  ],
+  buyer: [
+    ["실사용 목적","직접 사업 운영이 목적이라면 즉시 가동 가능한 설비 여부가 핵심입니다. 호이스트·전기 용량·도로 여건을 먼저 확인하세요.","투자·임대 목적","수익률이 핵심입니다. 현재 임차 시세, 공실 리스크, 관리비를 파악하고 순수익률 5~6% 이상 물건을 기준으로 검토하세요.","법인 자산 취득","취득세·재산세·대출 조건이 개인과 다릅니다. 법인 명의 취득 시 세무·법무 검토를 반드시 선행하세요.","검토 중","먼저 목적을 확정하세요. 실사용과 투자는 보는 기준이 완전히 다릅니다. 목적이 정해지면 후보 물건이 훨씬 빠르게 좁혀집니다."],
+    ["가격 우선","예산 범위를 명확히 정하고 그 안에서 가장 설비가 좋은 물건을 찾으세요. 공급과잉 시장에서는 협상 여지가 넓습니다.","위치 우선","이면도로라도 코너 위치라면 진출입 자유도가 높습니다. 도로폭보다 실제 화물차 진입 가능 여부를 현장 확인하세요.","면적 우선","천장 높이(층고)와 기둥 간격이 실제 사용성을 좌우합니다. 면적만큼 내부 구조도 반드시 확인하세요.","설비 우선","호이스트·전기 용량·바닥 하중은 나중에 추가하면 수천만원이 듭니다. 설비 갖춰진 물건이 표면 가격이 높아도 총비용은 유리할 수 있습니다."]
+  ]
+};
+
+let role='', step=0, answers=[];
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz(r){
+  role=r; step=0; answers=[];
+  show('s-question');
+  const rc=r==='seller';
+  document.getElementById('prog-role-label').textContent=rc?'매도인':'매수인';
+  document.getElementById('prog-role-label').className='prog-role '+(rc?'s':'b');
+  document.getElementById('prog-fill').className='prog-fill '+(rc?'s':'b');
+  document.querySelector('.next-btn').className='next-btn '+(rc?'s':'b');
+  renderQ();
+}
+
+function renderQ(){
+  const qs=QS[role];
+  const q=qs[step];
+  const rc=role==='seller';
+  const cls=rc?'s':'b';
+  document.getElementById('q-label').textContent='QUESTION '+(step+1);
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('prog-num').textContent=(step+1)+' / '+qs.length;
+  document.getElementById('prog-fill').style.width=((step+1)/qs.length*100)+'%';
+  document.getElementById('back-btn').style.display=step===0?'none':'block';
+  const nb=document.getElementById('next-btn');
+  nb.disabled=answers[step]===undefined;
+  nb.textContent=step===qs.length-1?'결과 보기 →':'다음 →';
+  const wrap=document.getElementById('options-wrap');
+  wrap.innerHTML=q.opts.map((o,i)=>`
+    <button class="opt-btn ${answers[step]===i?'selected '+cls:''}" onclick="selectOpt(${i})">
+      <span class="opt-num">${['A','B','C','D'][i]}</span>
+      <span>${o}</span>
+    </button>`).join('');
+}
+
+function selectOpt(i){
+  answers[step]=i;
+  const cls=role==='seller'?'s':'b';
+  document.querySelectorAll('.opt-btn').forEach((b,idx)=>{
+    b.className='opt-btn'+(idx===i?' selected '+cls:'');
+  });
+  document.getElementById('next-btn').disabled=false;
+}
+
+function goNext(){
+  if(answers[step]===undefined)return;
+  if(step===QS[role].length-1){showResult();return;}
+  step++;
+  renderQ();
+}
+function goBack(){if(step>0){step--;renderQ();}}
+
+function showResult(){
+  show('s-result');
+  const rc=role==='seller';
+  const cls=rc?'s':'b';
+  const qs=QS[role];
+
+  const insightIdx=Math.min(answers[0]||0,3);
+  const insightArr=INSIGHTS[role];
+  let insightText='';
+  if(insightArr.length>0){
+    const row=insightArr[0];
+    const base=insightIdx*2;
+    if(row[base]){insightText=`<strong>${row[base]}</strong> — ${row[base+1]}`;}
+  }
+
+  const summaryHTML=qs.map((q,i)=>`
+    <div class="sum-item">
+      <span class="sum-icon">${q.icon}</span>
+      <div><div class="sum-q">${q.q}</div><div class="sum-a">${q.opts[answers[i]??0]}</div></div>
+    </div>`).join('');
+
+  document.getElementById('res-content').innerHTML=`
+    <div class="res-badge ${cls}">${rc?'매도인 진단 완료':'매수인 진단 완료'}</div>
+    <h2 class="res-title">${rc?'내 공장 매도 상황이\n정리되었습니다':'내 공장 매수 조건이\n정리되었습니다'}</h2>
+    <p class="res-sub">${rc?'아래 답변을 가지고 전문가와 상담하시면\n더 구체적인 전략을 세울 수 있습니다.':'아래 조건을 바탕으로 맞춤 물건을\n빠르게 찾아드릴 수 있습니다.'}</p>
+    <div class="summary-grid">${summaryHTML}</div>
+    ${insightText?`<div class="insight-box ${cls}"><div class="insight-title ${cls}">맞춤 인사이트</div><div class="insight-body">${insightText}</div></div>`:''}
+    <div class="cta-wrap">
+      <div class="cta-agent">
+        <div class="cta-avatar ${cls}">황</div>
+        <div>
+          <div class="cta-name">황기봉 공인중개사</div>
+          <div class="cta-title">다원부동산 대표 · 공장 매매 전문</div>
+        </div>
+      </div>
+      <div class="cta-divider"></div>
+      <a class="cta-btn ${cls}" href="tel:010-9501-3218">
+        📞 지금 바로 무료 상담하기 &nbsp;<span class="cta-num">010-9501-3218</span>
+      </a>
+    </div>
+    <button class="restart-btn" onclick="restart()">← 다시 진단하기</button>
+    <p class="privacy">진단 내용은 저장되지 않습니다 · 다원부동산 황기봉 010-9501-3218</p>
+  `;
+}
+
+function restart(){
+  role=''; step=0; answers=[];
+  show('s-role');
+}
+</script>
+</body>
+</html>
